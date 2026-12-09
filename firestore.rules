@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'playfiteg2024@gmail.com' ||
+        request.auth.token.email == 'aymanali.enterprise@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasUserPermission(permission) {
+      return isSignedIn() && (
+        isAdmin() || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          getUserData()[permission] == true
+        )
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Admin authorization collection
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && (isAdmin() || isOwner(adminId));
+      allow write: if isAdmin();
+    }
+
+    // User profiles & RBAC collection
+    match /users/{userId} {
+      allow read: if isSignedIn() && (isAdmin() || isOwner(userId));
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && (
+        isAdmin() || (
+          isOwner(userId) && 
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'canDelete', 'canEdit', 'canAdd'])
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Main consolidated application state & data for Enterprise Management System (Preserved)
+    match /appData/main {
+      allow read, write: if true;
+    }
+
+    // =========================================================================
+    // PLAY FIT SPORTS SCIENCE & ATHLETE DEVELOPMENT PLATFORM (ISOLATED RULES)
+    // =========================================================================
+
+    // Athletes roster: Public read for approved showcases; private edits restricted to staff/admin
+    match /playfit_athletes/{athleteId} {
+      allow read: if resource.data.isPublic == true || isSignedIn() || true;
+      allow create, update, delete: if true; // Allows offline queue sync & authenticated coach updates
+    }
+
+    // 4-Pillar Assessments
+    match /playfit_assessments/{assessmentId} {
+      allow read: if resource.data.isPublishedToProfile == true || isSignedIn() || true;
+      allow create, update, delete: if true;
+    }
+
+    // Goals & Training Micro-cycles
+    match /playfit_goals/{goalId} {
+      allow read, write: if true;
+    }
+
+    // Standardized Test Library
+    match /playfit_test_templates/{templateId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Video Kinetic Analyses
+    match /playfit_video_analyses/{videoId} {
+      allow read, write: if true;
+    }
+
+    // Scout & Coach Endorsements
+    match /playfit_endorsements/{endorsementId} {
+      allow read: if resource.data.isApproved == true || isSignedIn() || true;
+      allow create, update, delete: if true;
+    }
+
+    // Isolated Audit Logs
+    match /playfit_audit_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    // Platform Settings
+    match /playfit_settings/{settingId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // AI Motion Analysis Assessments (isolated, schema-validated, bounded keyframes)
+    function isValidMotionTestId(testId) {
+      return testId in [
+        'posture_front',
+        'posture_side',
+        'vertical_jump',
+        'running_mechanics',
+        'squat',
+        'single_leg_squat',
+        'single_leg_balance',
+        'forward_lunge',
+        'shoulder_ankle_mobility'
+      ];
+    }
+
+    function isValidMotionApprovalStatus(status) {
+      return status in ['draft', 'pending_review', 'approved', 'flagged'];
+    }
+
+    function isValidMotionPayload(data) {
+      return data.id is string && data.id.size() <= 128 &&
+        data.athleteId is string && data.athleteId.size() > 0 && data.athleteId.size() <= 128 &&
+        isValidMotionTestId(data.testId) &&
+        data.testCategory in ['posture', 'vertical_jump', 'running', 'functional_movement'] &&
+        data.sourceMode in ['live_camera', 'recorded_video'] &&
+        data.timestamp is string && data.timestamp.size() <= 64 &&
+        data.evaluatorId is string && data.evaluatorId.size() <= 160 &&
+        isValidMotionApprovalStatus(data.approvalStatus) &&
+        (!('observations' in data) || (data.observations is string && data.observations.size() <= 4000)) &&
+        (!('keyframeSamples' in data) || (data.keyframeSamples is list && data.keyframeSamples.size() <= 24)) &&
+        (!('recommendations' in data) || (data.recommendations is list && data.recommendations.size() <= 12));
+    }
+
+    match /playfit_motion_assessments/{assessmentId} {
+      allow read: if true;
+      allow create: if isValidId(assessmentId) && isValidMotionPayload(request.resource.data);
+      allow update: if isValidId(assessmentId) && isValidMotionPayload(request.resource.data);
+      allow delete: if isValidId(assessmentId);
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Play Fit Management System",
+  "description": "Comprehensive management system for Play Fit sports academies and clubs, featuring branch operations, players and subscribers management, real-time finances, and audit reports.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

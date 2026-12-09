@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+:root {
+  --pf-forest: #03190f;
+  --pf-forest-elevated: #062b1b;
+  --pf-dark-green: #064e3b;
+  --pf-emerald: #059669;
+  --pf-emerald-bright: #10b981;
+  --pf-lime: #bef264;
+  --pf-gold: #facc15;
+  --pf-ink: #0f172a;
+  --pf-surface: #f8faf9;
+  --pf-border: #e2e8f0;
+  --font-arabic: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-latin: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    background-color: var(--pf-surface);
+    color: var(--pf-ink);
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari automatic zoom-in & keyboard cutoff when focusing form fields */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Safe area helpers for notched iPhones & Android gesture bars */
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  html[lang="ar"],
+  body[lang="ar"],
+  [dir="rtl"],
+  .font-cairo {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+
+  html[lang="ar"] h1,
+  html[lang="ar"] h2,
+  html[lang="ar"] h3,
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3 {
+    line-height: 1.32;
+    font-weight: 700;
+  }
+
+  html[lang="en"],
+  html[lang="fr"],
+  html[lang="es"],
+  body[lang="en"],
+  body[lang="fr"],
+  body[lang="es"],
+  [dir="ltr"],
+  .font-inter {
+    font-family: var(--font-latin);
+  }
+
+  html[lang="en"] h1,
+  html[lang="en"] h2,
+  html[lang="fr"] h1,
+  html[lang="fr"] h2,
+  html[lang="es"] h1,
+  html[lang="es"] h2 {
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Crisp accessible focus ring in PlayFit emerald */
+  :focus-visible {
+    outline: 2px solid var(--pf-emerald);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: rgba(16, 185, 129, 0.22);
+    color: var(--pf-forest);
+  }
+}
+
+/* Subtle refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(6, 78, 59, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(5, 150, 105, 0.45);
+}
+
+/* Motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean report printing */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

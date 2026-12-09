@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Administrator permission record for system owner",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email address"
+        },
+        "role": {
+          "type": "string",
+          "description": "User role",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when admin document was created"
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account profile and RBAC permissions",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "User UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar URL"
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned team role",
+          "enum": ["admin", "manager", "staff", "viewer"]
+        },
+        "canView": {
+          "type": "boolean",
+          "description": "Permission to view records"
+        },
+        "canAdd": {
+          "type": "boolean",
+          "description": "Permission to create records"
+        },
+        "canEdit": {
+          "type": "boolean",
+          "description": "Permission to edit records"
+        },
+        "canDelete": {
+          "type": "boolean",
+          "description": "Permission to delete records"
+        },
+        "assignedBrand": {
+          "type": "string",
+          "description": "Brand restriction if applicable"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "MainData": {
+      "title": "MainData",
+      "description": "Main consolidated business state and data records",
+      "type": "object",
+      "properties": {
+        "isInitialized": {
+          "type": "boolean",
+          "description": "Whether system has been seeded"
+        },
+        "lastUpdated": {
+          "type": "number",
+          "description": "Epoch timestamp of last update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Email or UID of user who made update"
+        }
+      },
+      "required": ["isInitialized", "lastUpdated"]
+    },
+    "MotionAssessment": {
+      "title": "MotionAssessment",
+      "description": "AI pose and biomechanical motion assessment record from live camera or recorded video",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Assessment document ID"
+        },
+        "athleteId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Referenced athlete ID"
+        },
+        "athleteName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Athlete display name"
+        },
+        "testId": {
+          "type": "string",
+          "enum": [
+            "posture_front",
+            "posture_side",
+            "vertical_jump",
+            "running_mechanics",
+            "squat",
+            "single_leg_squat",
+            "single_leg_balance",
+            "forward_lunge",
+            "shoulder_ankle_mobility"
+          ],
+          "description": "Standardized motion test identifier"
+        },
+        "testCategory": {
+          "type": "string",
+          "enum": ["posture", "vertical_jump", "running", "functional_movement"],
+          "description": "Motion test category"
+        },
+        "sourceMode": {
+          "type": "string",
+          "enum": ["live_camera", "recorded_video"],
+          "description": "Capture source type"
+        },
+        "timestamp": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp of assessment"
+        },
+        "evaluatorId": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Evaluator identifier or email"
+        },
+        "evaluatorName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Evaluator display name"
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["draft", "pending_review", "approved", "flagged"],
+          "description": "Assessment approval workflow state"
+        },
+        "observations": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Evaluator textual notes"
+        }
+      },
+      "required": ["id", "athleteId", "testId", "testCategory", "sourceMode", "timestamp", "evaluatorId", "approvalStatus"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Collection of trusted administrators for rule validation"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles and RBAC permissions"
+    },
+    "/appData/main": {
+      "schema": "MainData",
+      "description": "Consolidated business state document"
+    },
+    "/playfit_motion_assessments/{assessmentId}": {
+      "schema": "MotionAssessment",
+      "description": "Isolated AI motion analysis assessment records (live & recorded video)"
+    }
+  }
+}
